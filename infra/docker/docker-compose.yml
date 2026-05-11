@@ -1,0 +1,37 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgis/postgis:15-3.3
+    container_name: hali_postgres
+    environment:
+      POSTGRES_USER: hali
+      POSTGRES_PASSWORD: hali_dev
+      POSTGRES_DB: hali
+    ports:
+      - "5432:5432"
+    volumes:
+      - hali_pgdata:/var/lib/postgresql/data
+      - ../../backend/scripts/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hali"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: hali_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - hali_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  hali_pgdata:
+  hali_redisdata:

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Hali — Hali ya mafuriko Nairobi. Angalia hali ya madaraja." />
+  <title>Hali — Madaraja Nairobi</title>
+
+  <!--
+    Community-facing crossing status page.
+    Design requirements:
+      - Loads on 2G in under 3 seconds
+      - No JavaScript frameworks
+      - No external fonts or CDN dependencies
+      - Works without JavaScript (static fallback)
+      - Swahili primary language
+      - Works on basic Android phones with small screens
+  -->
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      background: #f0faf6;
+      color: #1a1a2e;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    header {
+      background: #0b6e57;
+      color: white;
+      padding: 14px 16px;
+    }
+    header h1 { font-size: 22px; font-weight: 700; }
+    header p  { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+
+    .updated-banner {
+      background: #e1f5ee;
+      border-bottom: 1px solid #9fe1cb;
+      padding: 8px 16px;
+      font-size: 13px;
+      color: #085041;
+    }
+
+    .stale-banner {
+      background: #fef3c7;
+      border-bottom: 1px solid #f59e0b;
+      padding: 8px 16px;
+      font-size: 13px;
+      color: #854f0b;
+      display: none;
+    }
+
+    main { padding: 16px; max-width: 480px; margin: 0 auto; }
+
+    h2 {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+      margin: 20px 0 10px;
+    }
+
+    .crossing-card {
+      background: white;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .crossing-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+
+    .crossing-river {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-safe        { background: #dcfce7; color: #166534; }
+    .status-caution     { background: #fef3c7; color: #854f0b; }
+    .status-dnc         { background: #fee2e2; color: #991b1b; }
+    .status-destroyed   { background: #f3f4f6; color: #374151; }
+    .status-unknown     { background: #f3f4f6; color: #6b7280; }
+
+    .alt-crossing {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 6px;
+    }
+
+    .alt-crossing strong { color: #0b6e57; }
+
+    .register-section {
+      background: white;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      padding: 16px;
+      margin-top: 24px;
+    }
+
+    .register-section h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .register-section p {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 12px;
+    }
+
+    input[type="tel"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 10px;
+      -webkit-appearance: none;
+    }
+
+    input[type="tel"]:focus {
+      outline: none;
+      border-color: #0b6e57;
+      box-shadow: 0 0 0 2px #e1f5ee;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      background: #0b6e57;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button[type="submit"]:active { background: #085041; }
+
+    .success-msg {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+      color: #166534;
+      display: none;
+    }
+
+    .legend {
+      background: white;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      padding: 14px;
+      margin-top: 24px;
+    }
+
+    .legend h3 {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6b7280;
+      margin-bottom: 10px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Hali 🌊</h1>
+    <p>Hali ya madaraja — Nairobi</p>
+  </header>
+
+  <div class="updated-banner" id="updatedBanner">
+    Imesasishwa: <span id="updateTime">—</span>
+  </div>
+
+  <div class="stale-banner" id="staleBanner">
+    ⚠ Muunganisho umepotea — hali ya mwisho iliyojulikana inaonyeshwa
+  </div>
+
+  <main>
+    <h2>Hali ya madaraja sasa hivi</h2>
+
+    <!-- Crossing cards rendered by JavaScript below.
+         Noscript fallback shows instruction to use SMS. -->
+    <noscript>
+      <div class="crossing-card">
+        <p style="font-size:14px; color:#374151;">
+          Tafadhali washa JavaScript kuona hali ya madaraja.
+          Au piga simu *384# kwa simu yoyote bila intaneti.
+        </p>
+      </div>
+    </noscript>
+
+    <div id="crossingsList"></div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <h3>Maana ya rangi</h3>
+      <div class="legend-row">
+        <span class="legend-dot" style="background:#22c55e;"></span>
+        <span><strong>SALAMA</strong> — Unaweza kuvuka</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-dot" style="background:#f59e0b;"></span>
+        <span><strong>TAHADHARI</strong> — Vuka kwa makini</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-dot" style="background:#ef4444;"></span>
+        <span><strong>HATARI</strong> — Usivuke</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-dot" style="background:#374151;"></span>
+        <span><strong>IMEBOMOLEWA</strong> — Daraja limeharibika</span>
+      </div>
+    </div>
+
+    <!-- SMS registration -->
+    <div class="register-section">
+      <h3>Pokea arifa za SMS</h3>
+      <p>Tutakutumia ujumbe wa SMS ukibadilika hali ya daraja unalotumia.</p>
+      <input type="tel" id="phoneInput" placeholder="+254 700 000 000" />
+      <button type="submit" onclick="registerPhone()">Jiandikishe</button>
+      <div class="success-msg" id="successMsg">
+        ✓ Umefanikiwa! Utapokea arifa za SMS kwa daraja hili.
+      </div>
+    </div>
+
+    <p style="font-size:12px; color:#9ca3af; text-align:center; margin-top:16px;">
+      Bila intaneti? Piga *384# kutoka simu yoyote.
+    </p>
+  </main>
+
+  <footer>
+    Hali — Flood Intelligence Platform · Nairobi<br/>
+    Data: Hali ya mwisho iliyopatikana
+  </footer>
+
+  <script>
+    const API = '';  // Same origin — served by FastAPI
+
+    // ── Status labels in Swahili ─────────────────────────────────────────────
+    const STATUS_SW = {
+      safe:         { label: 'SALAMA',      cls: 'status-safe',      dot: '#22c55e' },
+      caution:      { label: 'TAHADHARI',   cls: 'status-caution',   dot: '#f59e0b' },
+      do_not_cross: { label: 'HATARI — USIVUKE', cls: 'status-dnc',  dot: '#ef4444' },
+      destroyed:    { label: 'IMEBOMOLEWA', cls: 'status-destroyed', dot: '#374151' },
+    };
+
+    async function loadCrossings() {
+      try {
+        const resp = await fetch(`${API}/api/v1/crossings`);
+        if (!resp.ok) throw new Error('API error');
+        const data = await resp.json();
+        renderCrossings(data.features || []);
+
+        document.getElementById('updateTime').textContent =
+          new Date().toLocaleTimeString('sw-KE', { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {
+        document.getElementById('staleBanner').style.display = 'block';
+        document.getElementById('updatedBanner').style.display = 'none';
+      }
+    }
+
+    function renderCrossings(crossings) {
+      const list = document.getElementById('crossingsList');
+      list.innerHTML = '';
+
+      if (!crossings.length) {
+        list.innerHTML = '<p style="color:#6b7280;font-size:14px;">Hakuna data ya madaraja kwa sasa.</p>';
+        return;
+      }
+
+      crossings.forEach(feature => {
+        const p = feature.properties || {};
+        const statusInfo = STATUS_SW[p.current_status] || { label: '—', cls: 'status-unknown', dot: '#9ca3af' };
+
+        const card = document.createElement('div');
+        card.className = 'crossing-card';
+        card.innerHTML = `
+          <div class="crossing-name">${p.name || 'Daraja'}</div>
+          <div class="crossing-river">${p.river || ''}</div>
+          <span class="status-badge ${statusInfo.cls}">${statusInfo.label}</span>
+          ${p.current_status === 'do_not_cross' || p.current_status === 'destroyed'
+            ? `<div class="alt-crossing">Njia mbadala: angalia ramani au piga *384#</div>`
+            : ''}
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    async function registerPhone() {
+      const phone = document.getElementById('phoneInput').value.trim();
+      if (!phone) return;
+
+      try {
+        // Register for first crossing by default — full USSD registration in Sprint 8
+        await fetch(`${API}/api/v1/crossings/register?phone_number=${encodeURIComponent(phone)}&channel=sms`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify([1]),
+        });
+        document.getElementById('successMsg').style.display = 'block';
+        document.getElementById('phoneInput').value = '';
+      } catch (e) {
+        alert('Imeshindwa. Tafadhali jaribu tena.');
+      }
+    }
+
+    // Load on page open, refresh every 5 minutes
+    loadCrossings();
+    setInterval(loadCrossings, 5 * 60 * 1000);
+  </script>
+
+</body>
+</html>
